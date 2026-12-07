@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — 2026-12-07
+
+- Document how PMs sharing a checkout check active writers, queue overlapping assignments and transfer ownership before dispatch.
+
 ## 0.4.0 — 2026-11-24
 
 - Focus Codex on product scenarios and business acceptance while Claude owns architecture, implementation and its required technical review/verify loop.
