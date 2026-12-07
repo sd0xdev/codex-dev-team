@@ -23,6 +23,8 @@ Use only for shared data/contracts/service dependencies; reuse equivalent record
 For each current run (snapshot for recovery; verify against original metadata before dispatch):
 
 - Team / assigned sub-PM if any / sole dispatching PM:
+- Shared checkout only: execution host / physical worktree root / agreed checkout coordinator / active or queued write scope (including Git operations):
+- On transfer: outgoing release and incoming acknowledgment / dirty-index and background-writer evidence / final check time (link the handoff):
 - Main Claude conversation identity / last delivered mission / queued unsent revision / PM handover state:
 - Team / run directory / predecessor run if resumed:
 - Claude session ID / owned tmux socket / pane:
