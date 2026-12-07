@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.1 — 2026-12-07
 
 - Document how PMs sharing a checkout check active writers, queue overlapping assignments and transfer ownership before dispatch.
 
