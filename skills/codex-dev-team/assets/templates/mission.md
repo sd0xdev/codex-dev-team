@@ -10,10 +10,10 @@
 ## Ownership and permissions
 
 - Repo/selected worktree and baseline branch/HEAD/dirty/index/stash state:
-- Lead PM / team dispatch owner / existing main Claude conversation:
+- Lead PM / responsible PM / existing main Claude conversation:
 - Allowed files; other active owners and excluded paths:
 - Authorized external actions (commit/push/deploy only if applicable):
-- Chosen model/effort and supported permission mode:
+- Chosen model/effort, supported permission mode and other launch limits:
 
 ## Harness and execution
 
@@ -22,6 +22,7 @@
 - Read this project's loaded rules and applicable installed contracts.
 - Product work requires ready harness; do not change product code during setup-only work.
 - Deliver only the authorized stage. For implementation work, choose architecture, code and tests within the agreed product constraints; research/design does not authorize implementation. Complete applicable project gates after final relevant edits and before any delivery action that those gates govern. Perform only authorized delivery, then stop editing and hand off. The PM does not prescribe algorithms or additional review rounds.
+- For a technical blocker, try it first, then report the exact step, attempts, result and limit.
 - Report contract changes to the PM before downstream integration. Preserve other owners' files.
 
 ## Evidence and delivery
@@ -44,7 +45,7 @@
 
 ## Design/assets only (omit when irrelevant)
 
-- Designer: Claude by default, or user-selected Codex-led brief; choice/evidence:
+- Designer and implementer: Claude by default for each, or the user's choice; choice/evidence:
 - Stage deliverable and authorization: research / design / prototype / implementation / deployment:
 - User requirements and hard constraints (separate from PM suggestions):
 - Assigned asset producer / engineering consumer / disjoint staging and product paths:

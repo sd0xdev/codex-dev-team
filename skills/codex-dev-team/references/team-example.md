@@ -67,7 +67,7 @@ If actual `activityRepository` filters by device, record the discrepancy and ask
 
 ## Filled external ledger checkpoint (scenario state S1)
 
-PM: `pm-owner`. Integration verification owner: `api-owner` using the isolated integration workspace; other owners are not authorized to write it. Goal/AC and canonical docs link to the sections above. Target contract: `activity-v1` in API revision A1. Last reconciled: `2026-11-16T09:00:00Z`. Shared acceptance: **open**, I-01 scheduled.
+Lead PM: `pm-owner`, managing `api-owner` directly. Sub-PM `client-pm` manages both client devs. Integration verification owner: `api-owner` using the isolated integration workspace; other owners are not authorized to write it. Goal/AC and canonical docs link to the sections above. Target contract: `activity-v1` in API revision A1. Last reconciled: `2026-11-16T09:00:00Z`. Shared acceptance: **open**, I-01 scheduled.
 
 Exact synthetic clean commits (full IDs for this example):
 
@@ -82,11 +82,11 @@ Exact synthetic clean commits (full IDs for this example):
 
 Labels below resolve to these IDs, never to floating branches. All proposed fixtures are clean; a real dirty handoff instead needs a content digest plus retained patch/snapshot as required by the integration template.
 
-| Owner | Repo/worktree | Writable scope / exclusions | Dependency / adopted contract | Current run / metadata | Latest handoff / code | Deployment | Blocker / next step |
-|---|---|---|---|---|---|---|---|
-| api-owner | `/work/repos/activity-api` | `src/`, `tests/`, `contracts/`, `docs/`; no other repo | shared schema / v1 | `/work/runs/activity/api-01/meta.json` | `/work/coord/activity/handoffs/api-01.md` / A1 | N/A: local only | stopped editing; integrate I-01 |
-| sdk-owner | `/work/repos/client-sdk` | `src/`, `tests/`, `docs/`; no API schema writes | API v1 / v1 | `/work/runs/activity/sdk-01/meta.json` | `/work/coord/activity/handoffs/sdk-01.md` / S1 | N/A | stopped editing; await I-01 |
-| web-owner | `/work/repos/web-app` | `src/`, `tests/`, `docs/`; no SDK writes | SDK v1 / v1 | `/work/runs/activity/web-01/meta.json` | `/work/coord/activity/handoffs/web-01.md` / W1 | N/A | stopped editing; await I-01 |
+| Dev | Responsible PM | Repo/worktree | Writable scope / exclusions | Dependency / adopted contract | Current run / metadata | Latest handoff / code | Deployment | Blocker / next step |
+|---|---|---|---|---|---|---|---|---|
+| api-owner | pm-owner | `/work/repos/activity-api` | `src/`, `tests/`, `contracts/`, `docs/`; no other repo | shared schema / v1 | `/work/runs/activity/api-01/meta.json` | `/work/coord/activity/handoffs/api-01.md` / A1 | N/A: local only | stopped editing; integrate I-01 |
+| sdk-owner | client-pm | `/work/repos/client-sdk` | `src/`, `tests/`, `docs/`; no API schema writes | API v1 / v1 | `/work/runs/activity/sdk-01/meta.json` | `/work/coord/activity/handoffs/sdk-01.md` / S1 | N/A | stopped editing; await I-01 |
+| web-owner | client-pm | `/work/repos/web-app` | `src/`, `tests/`, `docs/`; no SDK writes | SDK v1 / v1 | `/work/runs/activity/web-01/meta.json` | `/work/coord/activity/handoffs/web-01.md` / W1 | N/A | stopped editing; await I-01 |
 
 Run readback snapshots at the checkpoint (all synthetic):
 
@@ -138,7 +138,7 @@ I-02 freezes A2/S2/W2 + v2 + canonical docs at A2 + the unchanged local config. 
 
 Persist this checkpoint in the external ledger: target v2; api-owner at A2/v2; SDK has sdk-02 metadata, same recorded session ID as sdk-01, S2/v2 handoff; Web remains W1/v1, CH-01 update **queued**, no W2 handoff; I-01 historical, AC-1/AC-3 need revalidation; I-02 pending. Last checked `2026-11-16T10:00:00Z`. Next owner: web-owner, safe delivery then repair; integration owner waits for W2 before I-02.
 
-A fresh PM reads those records, checks sdk-02's original metadata rather than treating sdk-01 as current, reconciles repository revisions and setup state, and inspects the owned Web pane. If it contains a user draft, leave it untouched and keep the update queued. If the process exited, follow recorded resume; if identity/readiness cannot be established, record the gap before dispatch. Do not infer present RC connectivity from the morning's snapshot. After Web's new handoff, update the ledger and let the integration owner capture the real tested combination.
+A fresh PM reads those records, checks sdk-02's original metadata rather than treating sdk-01 as current, reconciles repository revisions and setup state, and inspects the owned Web pane. If it contains a user draft, leave it untouched and keep the update queued. If the process exited, follow recorded resume; if identity/readiness cannot be established, record the gap before dispatch. Do not infer present RC connectivity from the morning's snapshot. If the fresh PM replaces `client-pm`, the old PM stops dispatching and waiting, and the lead PM changes both client rows while the sessions keep running. The new PM confirms in Web's conversation that CH-01 was queued and never sent, then delivers it once at a safe point. After Web's new handoff, update the ledger and let the integration owner capture the real tested combination.
 
 ## Small-task counterexample
 

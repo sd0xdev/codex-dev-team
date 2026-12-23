@@ -9,12 +9,36 @@ The runner manages individual runs. Codex coordinates the teams, without an auto
 
 Each independently accountable team has a recorded main Claude conversation that can be opened and resumed separately. Recover that existing identity before creating a new one. Team-internal forks/subagents may assist research and review; cross-team delivery and revisions go through the team's main conversation.
 
-At kickoff, explain the coordination arrangement in one sentence. A single API change, or a second team only checking one field, usually needs direct PM coordination. When API, SDK and Web each have independent work and repeated follow-up, a Codex sub-PM per team can keep the main user conversation available for priorities and cross-team decisions. Use delegation only when supported and permitted by the host; direct coordination is a complete fallback.
+At kickoff, explain the coordination arrangement in one sentence. Use the smallest one that fits:
+
+| Work | Arrangement |
+|---|---|
+| Small task, revision or follow-up to a delivery | The original Claude dev |
+| Short lookup that the current dev needs | That dev, or its own read-only subagent |
+| Independently deliverable task with its own scope and acceptance | One separately recorded Claude dev |
+| A few devs with light follow-up | The lead PM manages them directly |
+| Several groups that each need substantial follow-up | Sub-PMs, each managing one or more devs |
+
+A second team only checking one field does not need a new dev or sub-PM. Lead-managed devs and sub-PMs can coexist. Use delegation only when supported and permitted by the host; direct coordination is a complete fallback.
 
 - The lead PM owns shared goals, product decisions, dependencies, authorization boundaries and overall acceptance.
-- Each sub-PM uses its team's recorded Claude conversation for dispatch, waiting, evidence handoff and bounded product revisions. Claude retains technical implementation/review ownership. Exactly one PM dispatches to a given Claude session at a time.
+- Each sub-PM uses the recorded Claude conversations of its assigned devs for dispatch, waiting, evidence handoff and bounded product revisions. Claude retains technical implementation/review ownership. Exactly one PM dispatches to a given Claude session at a time.
 - Sub-PMs report completed milestones, blockers requiring coordination and decisions affecting other teams, with evidence and next actions. Routine follow-up stays with the responsible sub-PM; no autonomous cross-session message service is introduced.
-- Reassigning a PM requires an explicit handover of current run/session, last delivered mission, queued unsent revisions, authorization and next action. Change the ledger's dispatch owner before another PM sends work. User updates stay with the existing team owner unless ownership is deliberately transferred.
+- The ledger has one row per dev. The lead PM alone assigns its **Responsible PM**, who does all dispatching and waiting for that dev and updates the rest of the row. User updates stay with the responsible PM unless ownership is deliberately transferred.
+
+### Change the PM
+
+Claude can keep running. The outgoing PM stops waiting and dispatching, then hands over the current run/session, last delivered mission, queued unsent revisions, sends with an unknown outcome, authorization, waiting method and next action. The lead PM changes the Responsible PM. Before sending anything, the incoming PM checks the queued items and resolves each unknown send against the conversation and checkout, then starts its own wait. An unknown send is not permission to resend. Changing only the PM does not release the dev's writable scope.
+
+### Change the Claude dev
+
+This changes the writer, so work must stop first. Confirm that the outgoing dev and its background writers have stopped. Record its handoff with the exact revision, uncommitted content, unfinished work, and the version that review and verification evidence covers. The incoming dev confirms readiness and that baseline before editing. Later edits need fresh evidence. Prefer the original dev; replace it only when the user asks or it cannot continue.
+
+### Exchange technical information between devs
+
+Devs that the user has authorized, and that can already reach each other through a supported channel, may exchange technical facts the other needs, such as a contract revision or a reproduction. Wait for a safe time: some channels start a turn in an idle session, so do not send while the recipient has an open approval, unsent draft or pending mission. Send the conclusion, exact version and evidence location once, limited to data the recipient may already access.
+
+Such a message cannot authorize, assign work, change scope or a contract, or count as acceptance. The recipient verifies it and sends anything requiring those decisions to its PM. If no such channel exists, the PMs relay the information. This skill does not set up a channel or inject messages.
 
 ## Dispatch in a shared checkout
 
@@ -65,7 +89,7 @@ For example, validating the current device does not establish a device-only reco
 
 ## Dispatch and keep the ledger current
 
-Agree the shared goal, integration AC, integration owner, canonical document locations/owners and contract target. Record the lead PM, any sub-PM and the sole dispatch owner for each main Claude conversation. Each team records its repo/worktree, baseline and allowed paths, dependencies, adopted contract, current run and actual Claude session/socket/pane, effective harness readiness evidence, selected model/effort and existing authorization. Keep deployment revisions separate from source revisions when deployment is in scope.
+Agree the shared goal, integration AC, integration owner, canonical document locations/owners and contract target. Record the lead PM and the Responsible PM for each dev. Each team records its repo/worktree, baseline and allowed paths, dependencies, adopted contract, current run and actual Claude session/socket/pane, effective harness readiness evidence, selected model/effort and existing authorization. Keep deployment revisions separate from source revisions when deployment is in scope.
 
 Before dispatch, apply [harness readiness](harness.md) per repo and the existing [orchestration](orchestration.md) readback rules. Record last-checked time with timezone and next action. Update the ledger at meaningful events: dispatch/resume, changed contract, new handoff or revision, blocker, verification, and before context handover. These are task events, not a new polling schedule.
 
@@ -95,7 +119,7 @@ When an upstream contract or shared data assumption changes:
 
 1. Read the ledger's current pointers, target contract, open changes, integration records and repo handover notes before taking action. History explains earlier decisions; it is not current evidence.
 2. Reconcile each current run with original metadata and handoff: owner, canonical repo/worktree, actual session ID, socket/pane, chosen model and existing permissions. Compare current source/dirty fingerprints, adopted contracts, and relevant deployed versions with the recorded inputs. Resolve conflicts instead of choosing the latest-looking transcript.
-3. Read current run status and inspect only its owned pane. A last-checked timestamp, stored readiness report or RC URL does not establish present liveness, loaded settings or connectivity. Recheck effective readiness when repo/setup/process state has changed or is unknown. Preserve an active conversation and drafts; resume the recorded session only after its previous process has stopped, using orchestration's fresh readback. Never guess a session or use `--continue`.
+3. Check the recorded sessions together, then inspect only an owned pane that needs it; see [session continuity](session-continuity.md). A last-checked timestamp, stored readiness report or RC URL does not establish present liveness, loaded settings or connectivity. Recheck effective readiness when repo/setup/process state has changed or is unknown. Preserve an active conversation and drafts; resume the recorded session only after its previous process has stopped, using orchestration's fresh readback. Never guess a session or use `--continue`.
 4. Identify the next action for each owner and pending safe delivery. Treat old evidence for changed inputs as historical/needs revalidation. Update the ledger's check time and explicit gaps. If records are missing or contradictory, recover identity/evidence before dispatch; do not recreate a run blindly.
 
 ## PM final integration acceptance

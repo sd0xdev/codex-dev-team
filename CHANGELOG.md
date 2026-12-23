@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 — 2026-12-23
+
+- Let a lead PM manage several Claude devs directly or through sub-PMs that each manage one or more devs. The ledger now has one row per dev with one responsible PM.
+- Separate changing the PM, which can happen while Claude runs, from changing the Claude dev, which requires stopped writes and a verified baseline. Add limits for technical exchanges between devs.
+- Add an optional read-only probe that checks named sessions in one query, and guidance for continuing natively started sessions within their recorded limits.
+- Keep resumable work in a durable directory, and check host, processes, Git state, last dispatch and actual writes before continuing.
+- Clarify the research, design, development and acceptance stages, when a PM may step in on a technical blocker, and separate choices of designer and implementer. Claude remains the default for both.
+
 ## 0.4.1 — 2026-12-07
 
 - Document how PMs sharing a checkout check active writers, queue overlapping assignments and transfer ownership before dispatch.
