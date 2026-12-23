@@ -17,7 +17,7 @@ For opt-in stage/quota selection, read [model-selection.md](model-selection.md).
 
 Each launch/resume creates a new private directory containing a mission, script, and metadata. `--prepare-only` generates files without starting a process; it is not a queued launch and cannot be resumed as though it had run. Inspect it and issue a new launch when ready. The run directory records the actual socket, session, pane, repo fingerprint, requested settings, and CLI version. Keep these artifacts local: missions, terminal captures, URLs, and logs may contain private project information.
 
-`--runs-root` must be dedicated to helper-created run directories and its socket; put team ledgers and input mission files elsewhere. Keep socket paths short (at most 100 characters). An explicitly supplied socket must be one you own. The helper removes inherited `TMUX`/`TMUX_TMPDIR` and never kills a server.
+Use a durable `--runs-root` for work that may be resumed; a temporary directory can be emptied. It must be dedicated to helper-created run directories and its socket; put team ledgers and input mission files elsewhere. Keep socket paths short (at most 100 characters). An explicitly supplied socket must be one you own. The helper removes inherited `TMUX`/`TMUX_TMPDIR` and never kills a server.
 
 ## Interactive readback before dispatch
 
@@ -47,6 +47,8 @@ The watcher is read-only and never sends keys. Its local polling does not call a
 
 ## Continue the recorded conversation
 
+To check several recorded sessions, continue one started without this runner, or recover after a restart, see [session continuity](session-continuity.md).
+
 If the original interactive process is still idle and healthy, send a bounded revision only after inspecting that exact pane and confirming no draft/background work. The one-shot `dispatch` command is for the initial saved mission. Record later revisions separately; never delete its original dispatch record.
 
 To resume after that process exits:
@@ -55,7 +57,7 @@ To resume after that process exits:
 python3 "$H" resume --from '<previous-run-dir>' --mission '<revision-file>'
 ```
 
-Without an applicable model rule or explicit override, the helper inherits the recorded model. It always preserves the existing inheritance of effort, permission mode, socket, PATH additions, and allowed directories. Configured resumes re-read the recorded policy path and current usage; pass `--stage` for the current mission, since stages are not inherited. See [model selection](model-selection.md#same-session-continuation) for a same-session research → development → acceptance example. It rejects a live/prepared prior run and uses the exact recorded session ID. For an unknown prior state, verify no process still owns the conversation before `--ack-unknown-prior`. A resumed RC run needs fresh readback and dispatch. `--setenv` values are not inherited; supply only non-secret settings again if needed. Do not use `--continue` or fork an unrelated session.
+Without an applicable model rule or explicit override, the helper inherits the recorded model. It also inherits effort, permission mode, socket, PATH additions, and allowed directories unless you pass new values. A new `--path-prepend` or `--add-dir` list replaces the inherited list, so repeat the entries you still need. Configured resumes re-read the recorded policy path and current usage; pass `--stage` for the current mission, since stages are not inherited. See [model selection](model-selection.md#same-session-continuation) for a same-session research → development → acceptance example. It rejects a live/prepared prior run and uses the exact recorded session ID. For an unknown prior state, verify no process still owns the conversation before `--ack-unknown-prior`. A resumed RC run needs fresh readback and dispatch. `--setenv` values are not inherited; supply only non-secret settings again if needed. Do not use `--continue` or fork an unrelated session.
 
 When the user chooses non-RC execution, add `--no-rc-reason '<recorded user choice>'` to each launch/resume. This sends the mission in print mode and records stream JSON plus an exit marker. It is not a fallback for failed RC. `exited_ok` means the process completed normally, not that acceptance passed. Interactive processes can remain alive for RC after finishing their work.
 

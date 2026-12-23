@@ -34,13 +34,13 @@ flowchart TD
 
 ```text
 用 $skill-installer 安裝這個 skill：
-https://github.com/sd0xdev/codex-dev-team/tree/v0.4.1/skills/codex-dev-team
+https://github.com/sd0xdev/codex-dev-team/tree/v0.5.0/skills/codex-dev-team
 ```
 
 或自行安裝指定版本：
 
 ```bash
-git clone --branch v0.4.1 --depth 1 https://github.com/sd0xdev/codex-dev-team.git
+git clone --branch v0.5.0 --depth 1 https://github.com/sd0xdev/codex-dev-team.git
 cd codex-dev-team
 python3 install.py
 ```
@@ -82,7 +82,7 @@ Codex 建立任務包、確認依賴、開啟獨立的 tmux／Remote Control 對
 
 ## 可選：依階段與額度自動選模
 
-本功能自 v0.3.0 加入，並包含在上方安裝指令指定的 **v0.4.1**。
+本功能自 v0.3.0 加入，並包含在上方安裝指令指定的 **v0.5.0**。
 
 複製[最小 JSON 配置](skills/codex-dev-team/assets/model-policy.example.json)，將佔位模型 ID 換成你帳號可用的完整 ID，放在 skill 與產品 repo 外，再設定一次：
 
@@ -102,11 +102,25 @@ export CODEX_DEV_TEAM_MODEL_POLICY='/absolute/private/path/model-policy.json'
 
 Codex 定義使用者應看到的結果與不可跨越的界線，Claude 自主決定技術做法並完成專案 harness loop。情境驗收有落差時，PM 將預期與實際結果交回原 Claude 對話，不接手實作或指定額外審查輪數；repo 既有必要 gate 仍須遵守。詳見[產品驗收指引](skills/codex-dev-team/references/product-acceptance.md)。
 
-每個有獨立交付責任的團隊，保留一個可單獨開啟與接續的 Claude 主對話。短任務由總 PM 直接協調；多隊可各自推進時，可在宿主支援下讓 Codex 子 PM 跟進各隊，主對話繼續討論需求與優先順序。同一 Claude 對話同時只有一位 PM 派工，換手時在總表交代待送任務與既有授權。
+小任務與修訂留給原本的 Claude dev，可獨立交付的工作才另開可接續的對話。總 PM 可以直接管理多位 dev，也可以在宿主支援下指派子 PM，每位子 PM 管理一位或多位 dev。共用總表一位 dev 一列，同時只有一位負責 PM 派工與等待。更換 PM 時 Claude 可以繼續工作；更換 Claude dev 則要先停止寫入，並核對接手的版本基準。
 
-視覺工作預設由 Claude 擔任 designer，只有你選擇時才由 Codex 主導視覺 brief。設計任務不自動授權完整開發或部署。需要成套素材時，以不可變版本、工程接收紀錄與 runtime 驗收交接，不依賴私人素材 plugin。詳見[設計與素材協作](skills/codex-dev-team/references/visual-design.md)及 [Claude skill 選用指引](skills/codex-dev-team/references/claude-skill-guide.md)。
+遇到技術阻擋時，由 Claude 先查明並嘗試。PM 補充所需資訊；仍無法解決，且 PM 有可行、已獲授權的方法時才介入，處理後交回原 dev。
+
+視覺工作預設由 Claude 設計與實作。你可以分別為這兩個角色選擇 Codex；換手時明確交接，同時只有一位實作者寫入。設計任務不自動授權完整開發或部署。需要成套素材時，以不可變版本、工程接收紀錄與 runtime 驗收交接，不依賴私人素材 plugin。詳見[設計與素材協作](skills/codex-dev-team/references/visual-design.md)及 [Claude skill 選用指引](skills/codex-dev-team/references/claude-skill-guide.md)。
 
 已完成且 idle 的 RC 對話預設保留；只有要求封存時才執行，並核對遠端結果，本機退出不代表已封存。詳見[封存指引](skills/codex-dev-team/references/remote-archive.md)。
+
+## 查詢與接續對話
+
+Codex 只傳遞有變動的內容，並一次查詢多個已知對話。選用的唯讀 probe 透過已安裝的 Claude CLI 讀取你指定的對話，不呼叫模型，也不會印出其他對話：
+
+```bash
+python3 '<skill-dir>/scripts/claude_probe.py' --session '<uuid-A>' --session '<uuid-B>'
+```
+
+結果會區分未知、未找到、等待批准、需要處理、可能有草稿、忙碌、閒置與完成。檢查草稿還需要已記錄的終端 pane，可由 run 目錄取得或另外指定。結果只告訴 Codex 下一步該檢查什麼，不代表驗收通過。
+
+可能需要接續的工作，請選一個長期保存的目錄。重新開啟後，Codex 會先核對主機與程序、Git 狀態、最後一次派工與實際寫入，再繼續工作。有缺漏時先調查，不會直接重送。詳見[對話接續指引](skills/codex-dev-team/references/session-continuity.md)，其中也說明如何接續原生啟動的對話，同時維持原本記錄的限制。
 
 ## 協調紀錄
 
@@ -114,7 +128,7 @@ Codex 定義使用者應看到的結果與不可跨越的界線，Claude 自主�
 
 多位 PM 共用 checkout 時，派工前先確認實際 worktree 與仍在寫入的工作。寫入範圍重疊時先排隊，等原 owner 交接、接手者核對工作區現況後再派工。
 
-契約變更時只標記受影響的證據需重驗，保留歷史結果，並在既有安全的對話派送時機通知相關 owner。對話壓縮或隔天恢復時，先核對總表、原始 session 記錄與證據再派工。單 repo 小修改仍只用原本的 mission／handoff。詳見[協調流程](skills/codex-dev-team/references/team-coordination.md)、[完整合成示例](skills/codex-dev-team/references/team-example.md)與[文件情境走查結果](docs/coordination-validation.md)。這些協調文件與模板自 v0.2.0 加入，也包含在上方安裝指令指定的 v0.4.1。
+契約變更時只標記受影響的證據需重驗，保留歷史結果，並在既有安全的對話派送時機通知相關 owner。對話壓縮或隔天恢復時，先核對總表、原始 session 記錄與證據再派工。單 repo 小修改仍只用原本的 mission／handoff。詳見[協調流程](skills/codex-dev-team/references/team-coordination.md)、[完整合成示例](skills/codex-dev-team/references/team-example.md)與[文件情境走查結果](docs/coordination-validation.md)。分工與對話接續規則另有[走查紀錄](docs/delegation-validation.md)。這些協調文件與模板自 v0.2.0 加入，也包含在上方安裝指令指定的 v0.5.0。
 
 ## 使用場景與案例
 

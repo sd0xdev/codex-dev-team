@@ -34,13 +34,13 @@ In Codex, you can ask the built-in installer:
 
 ```text
 Use $skill-installer to install the skill at
-https://github.com/sd0xdev/codex-dev-team/tree/v0.4.1/skills/codex-dev-team
+https://github.com/sd0xdev/codex-dev-team/tree/v0.5.0/skills/codex-dev-team
 ```
 
 Or install a versioned checkout yourself:
 
 ```bash
-git clone --branch v0.4.1 --depth 1 https://github.com/sd0xdev/codex-dev-team.git
+git clone --branch v0.5.0 --depth 1 https://github.com/sd0xdev/codex-dev-team.git
 cd codex-dev-team
 python3 install.py
 ```
@@ -84,7 +84,7 @@ Codex records a mission, verifies prerequisites, and starts an owned tmux/Remote
 
 ## Optional automatic model selection
 
-Introduced in v0.3.0 and included in **v0.4.1**, selected above.
+Introduced in v0.3.0 and included in **v0.5.0**, selected above.
 
 Configure once with the [minimal JSON template](skills/codex-dev-team/assets/model-policy.example.json), replacing the placeholder IDs with models available to you. Keep it outside the skill and product repos, then set:
 
@@ -104,11 +104,25 @@ The guide also demonstrates the same recorded session progressing through **rese
 
 Codex defines what users should observe and the boundaries that must hold. Claude owns technical decisions and its project harness loop. When a product scenario fails, the PM returns expected versus observed behavior to the original Claude conversation; it does not take over implementation or prescribe extra review rounds. Required repository gates remain applicable. See [product acceptance](skills/codex-dev-team/references/product-acceptance.md).
 
-Each accountable team keeps its own resumable main Claude conversation. For short work the lead PM coordinates directly; for independently progressing teams, host-supported Codex sub-PMs can handle day-to-day follow-up while the main conversation stays available for priorities. Exactly one PM dispatches to a given Claude conversation at a time. Ownership transfers include queued work and existing authorization in the shared ledger.
+Small tasks and revisions stay with the original Claude dev; independently deliverable work gets its own resumable conversation. The lead PM can manage several devs directly or, where the host supports it, assign sub-PMs that each manage one or more devs. The shared ledger has one row per dev, with one responsible PM for dispatch and waiting. A PM can hand over while Claude keeps running; changing the Claude dev requires stopped writes and a verified baseline.
 
-For visual work, Claude is the default designer. Codex leads the visual brief only if you choose that role. A design-only request does not authorize development or deployment. Optional asset sets use immutable revisions, engineering receipts and runtime acceptance, with no private asset-plugin dependency. Read [design and asset handoff](skills/codex-dev-team/references/visual-design.md) and the [Claude skill selection guide](skills/codex-dev-team/references/claude-skill-guide.md).
+Claude investigates technical blockers first. The PM supplies missing information and steps in only when that fails and it has a workable, authorized method, then returns the work to the original dev.
+
+For visual work, Claude designs and implements by default. You can choose Codex for either role separately, with an explicit handover and one implementer at a time. A design-only request does not authorize development or deployment. Optional asset sets use immutable revisions, engineering receipts and runtime acceptance, with no private asset-plugin dependency. Read [design and asset handoff](skills/codex-dev-team/references/visual-design.md) and the [Claude skill selection guide](skills/codex-dev-team/references/claude-skill-guide.md).
 
 Completed idle RC conversations stay available by default. Archive happens only when requested, and requires a verified remote outcome; local exit alone is insufficient. See [archive guidance](skills/codex-dev-team/references/remote-archive.md).
+
+## Check and continue sessions
+
+Codex passes on only what changed and checks known sessions together. An optional read-only probe reads the sessions you name through the installed Claude CLI, without calling a model or printing other sessions:
+
+```bash
+python3 '<skill-dir>/scripts/claude_probe.py' --session '<uuid-A>' --session '<uuid-B>'
+```
+
+It separates unknown, not found, awaiting approval, needs attention, possible draft, busy, idle and done. Draft checks also need the recorded terminal pane, taken from a run directory or given explicitly. A reading tells Codex what to inspect next; it is not acceptance.
+
+Choose a durable directory for work you may resume. After reopening, Codex checks the host and processes, Git state, last dispatch and actual writes before continuing. If something is missing it investigates instead of resending. See [session continuity](skills/codex-dev-team/references/session-continuity.md), including how to continue a session started natively without widening its recorded limits.
 
 ## Coordination records
 
@@ -116,7 +130,7 @@ For teams sharing data, contracts, or service dependencies, the PM keeps one ext
 
 When PMs share a checkout, identify the physical worktree and active writers before assigning edits. Queue overlapping writes until the outgoing owner releases the scope and the incoming owner confirms the current workspace state.
 
-Contract changes invalidate only affected evidence for the new target, preserving historical results; updates are delivered at the existing safe session boundaries. Recovery reconciles the ledger with original session metadata and evidence before any dispatch. Small single-repo changes still use only the ordinary mission/handoff. See the [coordination procedure](skills/codex-dev-team/references/team-coordination.md), [complete synthetic example](skills/codex-dev-team/references/team-example.md), and [document walkthrough results](docs/coordination-validation.md). These coordination resources were introduced in v0.2.0 and are included in v0.4.1, selected above.
+Contract changes invalidate only affected evidence for the new target, preserving historical results; updates are delivered at the existing safe session boundaries. Recovery reconciles the ledger with original session metadata and evidence before any dispatch. Small single-repo changes still use only the ordinary mission/handoff. See the [coordination procedure](skills/codex-dev-team/references/team-coordination.md), [complete synthetic example](skills/codex-dev-team/references/team-example.md), and [document walkthrough results](docs/coordination-validation.md). The delegation and session rules have their own [walkthrough](docs/delegation-validation.md). These coordination resources were introduced in v0.2.0 and are included in v0.5.0, selected above.
 
 ## Scenarios and examples
 

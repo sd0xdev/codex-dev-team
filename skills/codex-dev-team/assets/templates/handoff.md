@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 # Handoff: <component/task>
 
-- Team main Claude conversation / dispatching PM / run/session and repo/worktree:
+- Main Claude conversation / responsible PM / run/session and repo/worktree:
 - Final HEAD and any uncommitted changes:
 - Editing stopped; remaining background work:
 - Shared contract revision:
@@ -37,7 +37,8 @@ Link to the original integration record for tested combinations rather than copy
 
 ## Design/assets only (omit when irrelevant)
 
-- Design role, user brief/decision and delivered stage:
+- Designer, implementer, user brief/decision and delivered stage:
+- Design revision, writable UI scope and receiver confirmation, if handed over:
 - Asset manifest revision/hash; consumed IDs/hashes/destination or transformation:
 - READY / INTEGRATED / product ACCEPTED states separately, with original evidence:
 - Runtime screenshot/video and actual consumed version; remaining gaps:
